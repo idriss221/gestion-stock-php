@@ -1,0 +1,82 @@
+<?php
+// Données initiales
+$products = [
+    ["ref" => "REF001", "libele" => "lib1", "prix" => 2000, "quantite" => 12],
+    ["ref" => "REF002", "libele" => "lib2", "prix" => 500, "quantite" => 2]
+];
+$productsArchived = [];
+
+// Fonctions outils et validations
+function showError(array $errors): void {
+    foreach ($errors as $errorField) {
+        foreach ($errorField as $error) {
+            echo " " . $error . "\n";
+        }
+    }
+}
+
+function saisie(string $message): string {
+    return readline($message . " : ");
+}
+
+function required(string $value, array &$errors, string $errorRequired, string $fieldName): void {
+    if (empty(trim($value))) {
+        $errors[$fieldName]['required'] = $errorRequired;
+    }
+}
+
+function unique(array $datas, string $value, array &$errors, string $errorUnique, string $key = 'libele'): void {
+    foreach ($datas as $data) {
+        if (strcasecmp($data[$key], trim($value)) === 0) {
+            $errors[$key]['unique'] = $errorUnique;
+            break;
+        }
+    }
+}
+
+function positiveNumber($value, array &$errors, string $errorMsg, string $fieldName): void {
+    if (!is_numeric($value) || $value <= 0) {
+        $errors[$fieldName]['positive'] = $errorMsg;
+    }
+}
+
+// FEAT 1 : Enregistrer un produit
+function genererReference(array $products): string {
+    $maxId = 0;
+    foreach ($products as $product) {
+        $num = (int) substr($product['ref'], 3);
+        if ($num > $maxId) {
+            $maxId = $num;
+        }
+    }
+    $nextId = $maxId + 1;
+    if ($nextId < 10) return "REF00" . $nextId;
+    if ($nextId < 100) return "REF0" . $nextId;
+    return "REF" . $nextId;
+}
+
+function saveProduct(): void {
+    global $products;
+    $errors = [];
+    do {
+        $errors = []; 
+        $libelle = saisie("Entrez le libellé");
+        required($libelle, $errors, "Le libellé est obligatoire", "libele");
+        unique($products, $libelle, $errors, "Ce libellé existe déjà", "libele");
+
+        $prix = saisie("Entrez le prix");
+        positiveNumber($prix, $errors, "Le prix doit être positif", "prix");
+
+        $quantite = saisie("Entrez la quantité");
+        positiveNumber($quantite, $errors, "La quantité doit être positive", "quantite");
+
+        if (count($errors) > 0) showError($errors);
+    } while (count($errors) > 0);
+
+    $products[] = [
+        "ref" => genererReference($products),
+        "libele" => trim($libelle),
+        "prix" => (float) $prix,
+        "quantite" => (int) $quantite
+    ];
+}
