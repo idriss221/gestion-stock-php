@@ -107,3 +107,19 @@ function archiverProduit(): void {
     }
 }
 
+// FEAT 3 : Lister les produits archivés ou non
+function listerProduits(array $productsList, string $titre): void {
+    echo "\n=== LISTE DES PRODUITS ($titre) ===\n";
+    if (empty($productsList)) {
+        echo "Aucun produit dans cette catégorie.\n";
+        return;
+    }
+    foreach ($productsList as $product) {
+        // Gère l'affichage que le produit soit dans la liste normale ou archivée
+        $p = isset($product[0]) ? $product[0] : $product;
+        echo " Réf : " . $p['ref'] . " | Libellé : " . $p['libele'] . " | Prix : " . $p['prix'] . " FCFA | Qté : " . $p['quantite'] . "\n";
+    }
+    echo "===================================\n";
+}
+
+
