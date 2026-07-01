@@ -80,3 +80,30 @@ function saveProduct(): void {
         "quantite" => (int) $quantite
     ];
 }
+
+// FEAT 2 : Archiver un produit
+function getProductByLibele(array $products, string $value): int {
+    foreach ($products as $index => $product) {
+        if (strcasecmp($product['libele'], trim($value)) === 0) {
+            return $index;
+        }
+    }
+    return -1;
+}
+
+function archiverProduit(): void {
+    global $products;
+    global $productsArchived;
+
+    $value = saisie("Veuillez renseigner le libellé du produit à archiver");
+    $index = getProductByLibele($products, $value);
+
+    if ($index !== -1) {
+        $extractedProduct = array_splice($products, $index, 1);
+        $productsArchived[] = $extractedProduct[0]; // On stocke le produit extrait
+        echo " Produit archivé avec succès.\n";
+    } else {
+        echo " Produit non trouvé.\n";
+    }
+}
+
