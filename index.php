@@ -180,4 +180,35 @@ function saveClient(): void {
     echo " Client enregistré avec succès.\n";
 }
 
+// FEAT 2 : Afficher les clients qui n'ont pas de commandes
+function afficherClientsSansCommande(): void {
+    global $clients;
+    global $commandes;
+
+    echo "\n=== CLIENTS SANS COMMANDES ===\n";
+    
+    // 1. Récupérer tous les index des clients qui ont au moins une commande
+    $clientsAvecCommande = [];
+    foreach ($commandes as $commande) {
+        $clientsAvecCommande[] = $commande['client'];
+    }
+
+    $trouve = false;
+
+    // 2. Parcourir la liste de tous les clients
+    foreach ($clients as $index => $client) {
+        // Si l'index du client ne figure pas dans la liste des clients ayant commandé
+        if (!in_array($index, $clientsAvecCommande)) {
+            echo " Nom : " . $client['nomPrenom'] . " | Tel : " . $client['tel'] . " | Adresse : " . $client['address'] . "\n";
+            $trouve = true;
+        }
+    }
+
+    if (!$trouve) {
+        echo "Tous les clients ont au moins une commande.\n";
+    }
+    echo "==============================\n";
+}
+
+
 
