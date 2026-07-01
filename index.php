@@ -122,4 +122,62 @@ function listerProduits(array $productsList, string $titre): void {
     echo "===================================\n";
 }
 
+// ==========================================
+// DONNÉES INITIALES (CLIENTS & COMMANDES)
+// ==========================================
+$clients = [
+    ["nomPrenom" => "Adama Timera", "tel" => "770001233", "address" => "yeumbeul"],
+    ["nomPrenom" => "mami Cisse", "tel" => "771001233", "address" => "grand Dakar"]
+];
+
+$commandes = [
+    [
+        "client" => 1, 
+        "date" => "12/06/2026", 
+        "montant" => 0, 
+        "etat" => "PAYER", 
+        "product" => [["quantite" => 5, "productIndex" => 0], ["quantite" => 2, "productIndex" => 1]]
+    ],
+    [
+        "client" => 1, 
+        "date" => "16/06/2026", 
+        "montant" => 0, 
+        "etat" => "IMPAYER", 
+        "product" => [["quantite" => 7, "productIndex" => 0], ["quantite" => 3, "productIndex" => 1]]
+    ]
+];
+
+// ==========================================
+// FEAT 1 : ENREGISTRER CLIENT
+// ==========================================
+function saveClient(): void {
+    global $clients;
+    $errors = [];
+
+    do {
+        $errors = [];
+
+        $nom = saisie("Entrer votre nom et prenom");
+        required($nom, $errors, "Le nom est obligatoire", "nomPrenom");
+
+        $telephone = saisie("Entrer le telephone");
+        required($telephone, $errors, "Le telephone est obligatoire", "tel");
+        unique($clients, $telephone, $errors, "Le telephone existe deja", "tel");
+
+        $adress = saisie("Entrer votre address");
+
+        if (count($errors) > 0) {
+            showError($errors);
+        }
+
+    } while (count($errors) > 0);
+
+    $clients[] = [
+        "nomPrenom" => trim($nom),
+        "tel" => trim($telephone),
+        "address" => trim($adress)
+    ];
+    echo " Client enregistré avec succès.\n";
+}
+
 
